@@ -240,6 +240,7 @@ def main():
                 "scripts/lib/leonida_dispatch/langues/locale_font.luau", "scripts/lib/leonida_dispatch/langues/locale_glyphs.luau",
                 "scripts/leonida_dispatch/locale/"]
     required.extend("scripts/lib/leonida_dispatch/langues/lang_" + suffix + ".luau" for suffix in LANGUAGES.values())
+    required.extend(str(item.relative_to(ROOT)).replace("\\\\", "/") for suffix in LANGUAGES.values() for item in (ROOT / "scripts/lib/leonida_dispatch/langues").glob("lang_" + suffix + "_part_*.luau"))
     for name in required:
         if name not in values["files"]: values["files"].append(name)
     manifest.write_text(json.dumps(values, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")

@@ -74,7 +74,7 @@ def pack(values, path):
             for pattern, anchor, text in sorted(rules, key=lambda x: -len(x[1])):
                 lines.append(f"            {{ {lua(pattern)}, {lua(anchor)}, {lua(text)} }},")
             lines.append("        },")
-            items.append((name, "\\n".join(lines)))
+            items.append((name, "\n".join(lines)))
     for pattern, anchor, text in sorted(other, key=lambda x: -len(x[1])):
         items.append(("other", f"        {{ {lua(pattern)}, {lua(anchor)}, {lua(text)} }},"))
     for source, target, prefix in sorted(fragments, key=lambda x: -len(x[0])):
@@ -90,7 +90,7 @@ def pack(values, path):
             lines.extend(entries)
             lines.append("    },")
         lines.extend(["}", ""])
-        return "\\n".join(lines)
+        return "\n".join(lines)
 
     groups, current = [], []
     for item in items:
@@ -109,14 +109,14 @@ def pack(values, path):
         path.write_text(render(groups[0]).replace(
             "-- Generated catalog part. Edit locales/*.json and rebuild.",
             "-- Generated from locales/*.json. Edit the JSON and rebuild."
-        ), encoding="utf-8", newline="\\n")
+        ), encoding="utf-8", newline="\n")
         print(f"{path.stem}: single module, {path.stat().st_size} bytes")
         return
 
     part_names = []
     for index, group in enumerate(groups, 1):
         part = path.with_name(f"{path.stem}_part_{index}.luau")
-        part.write_text(render(group), encoding="utf-8", newline="\\n")
+        part.write_text(render(group), encoding="utf-8", newline="\n")
         if part.stat().st_size >= 262144:
             raise ValueError(f"Catalog part exceeds VISE source limit: {part.name}")
         part_names.append(part.stem)
@@ -129,7 +129,7 @@ def pack(values, path):
         for section in ("other", "fragments"):
             lines.append(f"for _, value in ipairs(part.{section}) do table.insert(result.{section}, value) end")
     lines.extend(["return result", ""])
-    path.write_text("\\n".join(lines), encoding="utf-8", newline="\\n")
+    path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
     print(f"{path.stem}: {len(groups)} parts, loader {path.stat().st_size} bytes")
 
 
@@ -240,7 +240,7 @@ def main():
                 "scripts/lib/leonida_dispatch/langues/locale_font.luau", "scripts/lib/leonida_dispatch/langues/locale_glyphs.luau",
                 "scripts/leonida_dispatch/locale/"]
     required.extend("scripts/lib/leonida_dispatch/langues/lang_" + suffix + ".luau" for suffix in LANGUAGES.values())
-    required.extend(str(item.relative_to(ROOT)).replace("\\\\", "/") for suffix in LANGUAGES.values() for item in (ROOT / "scripts/lib/leonida_dispatch/langues").glob("lang_" + suffix + "_part_*.luau"))
+    required.extend(str(item.relative_to(ROOT)) for suffix in LANGUAGES.values() for item in (ROOT / "scripts/lib/leonida_dispatch/langues").glob("lang_" + suffix + "_part_*.luau"))
     for name in required:
         if name not in values["files"]: values["files"].append(name)
     manifest.write_text(json.dumps(values, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")

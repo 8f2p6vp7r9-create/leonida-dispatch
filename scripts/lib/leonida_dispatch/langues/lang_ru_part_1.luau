@@ -2232,6 +2232,10 @@ return {
         ["un commercant signale un vol a l'etalage."] = "Продавец сообщает о краже товара из магазина.",
         ["un conducteur a quitte les lieux d'un accident."] = "Водитель скрылся с места ДТП.",
         ["un conducteur accelere et se faufile dans la circulation a proximite de chez vous."] = "Водитель разгоняется и опасно лавирует в потоке неподалёку от вас.",
+        ["conduite sans assurance"] = "Управление без страховки",
+        ["un lecteur de plaques signale un vehicule dont l'assurance est absente. controlez le conducteur et verifiez ses documents."] = "Система распознавания номеров сообщает об отсутствии страховки. Остановите водителя и проверьте документы.",
+        ["controle de plaque positif : assurance absente."] = "Проверка номера подтвердила отсутствие страховки.",
+        ["un vehicule circule sans assurance valide. procedez a une verification."] = "Автомобиль движется без действующей страховки. Проведите проверку.",
     },
     prefixes = {
     },

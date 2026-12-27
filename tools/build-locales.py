@@ -61,31 +61,76 @@ def pack(values, path):
                 fragments.append((source, target, True))
             elif len(source.strip()) >= 5 and source.startswith(" ") and source != target:
                 fragments.append((source, target, False))
-    lines = ["-- Generated from locales/*.json. Edit the JSON and rebuild.", "return {", "    exact = {"]
+
+    # Keep every generated Luau source below VISE's 256 KiB source limit.
+    # Large catalogs are divided into modules, then merged by the public loader.
+    limit = 220 * 1024
+    items = []
     for key, value in sorted(exact.items()):
-        lines.append(f"        [{lua(key)}] = {lua(value)},")
-    lines.append("    },")
-    def write_rules(name, buckets):
-        lines.append(f"    {name} = {{")
+        items.append(("exact", f"        [{lua(key)}] = {lua(value)},"))
+    for name, buckets in (("prefixes", prefixes), ("suffixes", suffixes)):
         for key, rules in sorted(buckets.items()):
-            lines.append(f"        [{lua(key)}] = {{")
+            lines = [f"        [{lua(key)}] = {{"]
             for pattern, anchor, text in sorted(rules, key=lambda x: -len(x[1])):
                 lines.append(f"            {{ {lua(pattern)}, {lua(anchor)}, {lua(text)} }},")
             lines.append("        },")
-        lines.append("    },")
-    write_rules("prefixes", prefixes)
-    write_rules("suffixes", suffixes)
-    lines.append("    other = {")
+            items.append((name, "\\n".join(lines)))
     for pattern, anchor, text in sorted(other, key=lambda x: -len(x[1])):
-        lines.append(f"        {{ {lua(pattern)}, {lua(anchor)}, {lua(text)} }},")
-    lines.append("    },")
-    lines.append("    fragments = {")
+        items.append(("other", f"        {{ {lua(pattern)}, {lua(anchor)}, {lua(text)} }},"))
     for source, target, prefix in sorted(fragments, key=lambda x: -len(x[0])):
-        lines.append(f"        {{ {lua(source)}, {lua(target)}, {str(prefix).lower()} }},")
-    lines.extend(["    },", "}", ""])
-    path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
-    if path.stat().st_size >= 262144:
-        raise ValueError(f"Catalog exceeds VISE source limit: {path.name}")
+        items.append(("fragments", f"        {{ {lua(source)}, {lua(target)}, {str(prefix).lower()} }},"))
+    
+    def render(group):
+        sections = {name: [] for name in ("exact", "prefixes", "suffixes", "other", "fragments")}
+        for name, line in group:
+            sections[name].append(line)
+        lines = ["-- Generated catalog part. Edit locales/*.json and rebuild.", "return {"]
+        for name, entries in sections.items():
+            lines.append(f"    {name} = {{")
+            lines.extend(entries)
+            lines.append("    },")
+        lines.extend(["}", ""])
+        return "\\n".join(lines)
+
+    groups, current = [], []
+    for item in items:
+        candidate = current + [item]
+        if current and len(render(candidate).encode("utf-8")) > limit:
+            groups.append(current)
+            current = [item]
+        else:
+            current = candidate
+    if current or not groups:
+        groups.append(current)
+
+    for stale in path.parent.glob(path.stem + "_part_*.luau"):
+        stale.unlink()
+    if len(groups) == 1 and len(render(groups[0]).encode("utf-8")) < 262144:
+        path.write_text(render(groups[0]).replace(
+            "-- Generated catalog part. Edit locales/*.json and rebuild.",
+            "-- Generated from locales/*.json. Edit the JSON and rebuild."
+        ), encoding="utf-8", newline="\\n")
+        print(f"{path.stem}: single module, {path.stat().st_size} bytes")
+        return
+
+    part_names = []
+    for index, group in enumerate(groups, 1):
+        part = path.with_name(f"{path.stem}_part_{index}.luau")
+        part.write_text(render(group), encoding="utf-8", newline="\\n")
+        if part.stat().st_size >= 262144:
+            raise ValueError(f"Catalog part exceeds VISE source limit: {part.name}")
+        part_names.append(part.stem)
+
+    lines = ["-- Generated loader. Edit locales/*.json and rebuild.", "local result = { exact = {}, prefixes = {}, suffixes = {}, other = {}, fragments = {} }"]
+    for name in part_names:
+        lines.append(f'local part = require("leonida_dispatch/langues/{name}")')
+        for section in ("exact", "prefixes", "suffixes"):
+            lines.append(f"for key, value in pairs(part.{section}) do result.{section}[key] = value end")
+        for section in ("other", "fragments"):
+            lines.append(f"for _, value in ipairs(part.{section}) do table.insert(result.{section}, value) end")
+    lines.extend(["return result", ""])
+    path.write_text("\\n".join(lines), encoding="utf-8", newline="\\n")
+    print(f"{path.stem}: {len(groups)} parts, loader {path.stat().st_size} bytes")
 
 
 def font_assets(catalogs, font_path, license_path, fallback_font_path=None):

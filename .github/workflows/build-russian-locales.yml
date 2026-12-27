@@ -28,10 +28,10 @@ jobs:
   build-locales:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out localization branch
+      - name: Check out selected branch
         uses: actions/checkout@v4
         with:
-          ref: localization/russian
+          ref: ${{ github.ref }}
           fetch-depth: 0
 
       - name: Install font and Python dependencies
@@ -137,10 +137,10 @@ jobs:
     needs: build-locales
     runs-on: windows-latest
     steps:
-      - name: Check out localization branch
+      - name: Check out selected branch
         uses: actions/checkout@v4
         with:
-          ref: localization/russian
+          ref: ${{ github.ref }}
           fetch-depth: 0
 
       - name: Download and verify the latest VISE Runner Bundle
@@ -180,10 +180,10 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_release == true }}
     runs-on: ubuntu-latest
     steps:
-      - name: Check out localization branch
+      - name: Check out selected branch
         uses: actions/checkout@v4
         with:
-          ref: localization/russian
+          ref: ${{ github.ref }}
 
       - name: Download build artifacts
         uses: actions/download-artifact@v4
@@ -214,6 +214,6 @@ jobs:
           fi
           gh release create "$RELEASE_TAG" dist/* \
             --repo "$GITHUB_REPOSITORY" \
-            --target localization/russian \
+            --target "$GITHUB_REF_NAME" \
             --title "Leonida Dispatch — Russian Edition $RELEASE_TAG" \
             --notes-file RELEASE_RU.md

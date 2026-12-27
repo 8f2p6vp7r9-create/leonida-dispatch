@@ -71,3 +71,50 @@ jobs:
             git commit -m "Build Russian localization resources"
             git push origin localization/russian
           fi
+
+      - name: Package VISE mod archive
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from zipfile import ZIP_DEFLATED, ZipFile
+
+          root = Path('.')
+          manifest = json.loads((root / 'mods.json').read_text(encoding='utf-8'))
+          entries = {'mods.json'}
+          for item in manifest['files']:
+              path = Path(item.rstrip('/'))
+              if path.is_dir():
+                  entries.update(p.as_posix() for p in path.rglob('*') if p.is_file())
+              elif path.is_file():
+                  entries.add(path.as_posix())
+              else:
+                  raise SystemExit(f'Manifest entry is missing: {item}')
+
+          archive = Path('Leonida-Dispatch-Russian.zip')
+          with ZipFile(archive, 'w', ZIP_DEFLATED, compresslevel=9) as z:
+              for name in sorted(entries):
+                  z.write(root / name, name)
+          with ZipFile(archive) as z:
+              names = set(z.namelist())
+              required = {
+                  'mods.json',
+                  'scripts/lib/leonida_dispatch/langues/lang_ru.luau',
+                  'scripts/lib/leonida_dispatch/langues/lang_ru_part_1.luau',
+                  'scripts/lib/leonida_dispatch/langues/lang_ru_part_2.luau',
+                  'scripts/lib/leonida_dispatch/langues/locale_glyphs.luau',
+                  'scripts/leonida_dispatch/locale/atlas_1.png',
+              }
+              missing = sorted(required - names)
+              if missing:
+                  raise SystemExit(f'Archive is missing required Russian files: {missing}')
+          print(f'Created {archive} with {len(entries)} files ({archive.stat().st_size} bytes)')
+          PY
+
+      - name: Upload install archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: Leonida-Dispatch-Russian
+          path: Leonida-Dispatch-Russian.zip
+          if-no-files-found: error
+          retention-days: 30

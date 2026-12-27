@@ -5,4 +5,5 @@ return {
     { id = "es", name = "Español", load = function() return require("leonida_dispatch/langues/lang_es") end },
     { id = "de", name = "Deutsch", load = function() return require("leonida_dispatch/langues/lang_de") end },
     { id = "zh-CN", name = "简体中文", load = function() return require("leonida_dispatch/langues/lang_zh_cn") end },
+    { id = "ru", name = "Русский", load = function() return require("leonida_dispatch/langues/lang_ru") end },
 }

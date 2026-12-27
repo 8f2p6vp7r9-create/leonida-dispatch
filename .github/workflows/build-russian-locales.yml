@@ -118,3 +118,45 @@ jobs:
           path: Leonida-Dispatch-Russian.zip
           if-no-files-found: error
           retention-days: 30
+
+  build-launcher:
+    needs: build-locales
+    runs-on: windows-latest
+    steps:
+      - name: Check out localization branch
+        uses: actions/checkout@v4
+        with:
+          ref: localization/russian
+          fetch-depth: 0
+
+      - name: Download and verify the latest VISE Runner Bundle
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $release = Invoke-RestMethod -Uri "https://api.github.com/repos/letilav0/VISE/releases/latest" -Headers @{ "User-Agent" = "Leonida-Dispatch-Builder" }
+          $asset = $release.assets | Where-Object { $_.name -match '^VISE-Runner-Bundle-[0-9.]+-windows-x64\.zip$' } | Select-Object -First 1
+          if (-not $asset) { throw "Latest VISE release has no Windows Runner Bundle." }
+          $destination = Join-Path $PWD "installer/vise-bundle.zip"
+          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $destination
+          if ($asset.digest -and $asset.digest.StartsWith("sha256:")) {
+            $actual = (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash.ToLowerInvariant()
+            $expected = $asset.digest.Substring(7).ToLowerInvariant()
+            if ($actual -ne $expected) { throw "VISE Runner Bundle SHA-256 mismatch." }
+          }
+          if (-not (Test-Path (Join-Path $PWD "installer/vise-bundle.zip"))) { throw "VISE bundle download failed." }
+          Write-Host "Verified $($asset.name) from VISE $($release.tag_name)."
+
+      - name: Build Russian Windows launcher
+        shell: pwsh
+        run: |
+          .\installer\build-installer.ps1
+          if (-not (Test-Path ".\LeonidaDispatchLauncher.exe")) { throw "Launcher executable was not created." }
+          if ((Get-Item ".\LeonidaDispatchLauncher.exe").Length -lt 1000000) { throw "Launcher executable is unexpectedly small." }
+
+      - name: Upload Russian launcher
+        uses: actions/upload-artifact@v4
+        with:
+          name: Leonida-Dispatch-Russian-Launcher
+          path: LeonidaDispatchLauncher.exe
+          if-no-files-found: error
+          retention-days: 30

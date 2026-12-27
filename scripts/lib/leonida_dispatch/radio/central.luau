@@ -575,7 +575,8 @@ return function(M: any)
             local status = if not s.duty then "HORS SERVICE" elseif s.busy then "OCCUPE"
                 elseif s.offer then "APPEL EN ATTENTE" else "DISPONIBLE"
             local incident_name = if s.offer then (s.offer_title or "Appel en attente")
-                elseif current ~= nil and current.kind ~= nil then current.kind.title
+                elseif current ~= nil and current.kind ~= nil and current.kind.title ~= nil then current.kind.title
+                elseif current ~= nil then "Controle routier en cours"
                 elseif V.shootout ~= nil then "Fusillade en cours"
                 elseif V.scene ~= nil then "Accident en cours"
                 elseif V.respond ~= nil then "Intervention en cours"

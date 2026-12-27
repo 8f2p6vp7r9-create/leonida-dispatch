@@ -2260,6 +2260,7 @@ return {
         ["renforts mobilises"] = "Подкрепление",
         ["nombre d'unites actuellement engagees."] = "Количество задействованных подразделений.",
         ["gps vers intervention"] = "Маршрут к происшествию",
+        ["controle routier en cours"] = "Проверка автомобиля продолжается.",
     },
     prefixes = {
     },

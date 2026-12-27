@@ -22,3 +22,19 @@ T.test("dispatch catalogue: uninsured vehicle call guarantees missing insurance"
     T.equal(uninsured.more[1], "Controle de plaque positif : assurance absente.")
     T.equal(uninsured.more[2], "Un vehicule circule sans assurance valide. Procedez a une verification.")
 end)
+
+T.test("dispatch catalogue: new pedestrian calls use supported crime types", function()
+    local expected = {
+        assault_witness = { crime = "disturbance", on_foot = true },
+        attempted_theft = { crime = "theft", on_foot = true },
+    }
+    for _, kind in calls do
+        local spec = expected[kind.id]
+        if spec ~= nil then
+            T.equal(kind.crime, spec.crime)
+            T.equal(kind.on_foot, spec.on_foot)
+            T.truthy(type(kind.brief) == "string" and #kind.brief > 0)
+            T.truthy(type(kind.more) == "table" and #kind.more >= 2)
+        end
+    end
+end)

@@ -139,7 +139,8 @@ def font_assets(catalogs, font_path, license_path, fallback_font_path=None):
     size, atlas_width, atlas_height = 40, 2048, 2048
 
     def load_font(path):
-        image_font = ImageFont.truetype(str(path), size)
+        # BASIC avoids RAQM layout failures on isolated game glyphs/control symbols.
+        image_font = ImageFont.truetype(str(path), size, layout_engine=ImageFont.Layout.BASIC)
         if str(path).lower().endswith(".ttc"):
             collection = TTCollection(str(path))
             cmap = set().union(*(set(table.cmap) for face in collection.fonts

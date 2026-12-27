@@ -2844,5 +2844,16 @@
   "Renforts mobilises": "Подкрепление",
   "Nombre d'unites actuellement engagees.": "Количество задействованных подразделений.",
   "GPS vers intervention": "Маршрут к происшествию",
-  "Controle routier en cours": "Проверка автомобиля продолжается."
+  "Controle routier en cours": "Проверка автомобиля продолжается.",
+  "Temoin d'une agression": "Свидетель нападения",
+  "Un temoin signale une agression sur la voie publique. Le suspect est toujours dans le secteur. Identifiez les personnes impliquees et securisez les lieux.": "Очевидец сообщает о нападении в общественном месте. Подозреваемый ещё находится поблизости. Установите участников происшествия и обеспечьте безопасность места.",
+  "Mise a jour : un temoin affirme que le suspect a menace la victime avant de la frapper.": "Обновление: свидетель утверждает, что подозреваемый угрожал потерпевшему перед нападением.",
+  "Un temoin signale une agression. Le suspect serait encore sur place.": "Очевидец сообщает о нападении. Предположительно, подозреваемый ещё на месте.",
+  "Altercation violente signalee. Identifiez les personnes impliquees.": "Сообщение о жестокой драке. Установите участников происшествия.",
+  "Tentative de vol dans un commerce": "Попытка кражи в магазине",
+  "Le personnel d'un commerce retient une personne soupconnee d'avoir tente de voler des marchandises. Verifiez les faits et interrogez les temoins.": "Сотрудники магазина удерживают человека, подозреваемого в попытке кражи товара. Проверьте обстоятельства и опросите свидетелей.",
+  "des marchandises dissimulees": "спрятанный товар",
+  "Mise a jour : le personnel confirme que plusieurs articles ont ete dissimules.": "Обновление: сотрудники подтвердили, что подозреваемый спрятал несколько товаров.",
+  "Un commerce retient un suspect apres une tentative de vol.": "Сотрудники магазина задержали подозреваемого после попытки кражи.",
+  "Tentative de vol signalee dans un magasin. Une unite est demandee.": "В магазине сообщают о попытке кражи. Требуется патруль."
 }

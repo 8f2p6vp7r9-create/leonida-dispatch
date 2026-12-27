@@ -159,7 +159,9 @@ def font_assets(catalogs, font_path, license_path, fallback_font_path=None):
     folder = ROOT / "scripts" / "leonida_dispatch" / "locale"
     glyph_folder = folder / "glyphs"
     glyph_folder.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(license_path, folder / "OFL.txt")
+    destination_license = folder / "OFL.txt"
+    if Path(license_path).resolve() != destination_license.resolve():
+        shutil.copyfile(license_path, destination_license)
     atlas = Image.new("RGBA", (atlas_width, atlas_height))
     page, x, y, row_height = 1, 2, 2, 0
     metrics = {}

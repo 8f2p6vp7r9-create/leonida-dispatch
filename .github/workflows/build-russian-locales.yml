@@ -23,16 +23,18 @@ jobs:
       - name: Install font and Python dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y fonts-noto-cjk
+          sudo apt-get install -y fonts-noto-cjk fonts-noto-core
           python -m venv .venv
-          .venv/bin/python -m pip install --upgrade pip pillow
+          .venv/bin/python -m pip install --upgrade pip pillow fonttools
 
       - name: Build all locale resources with Cyrillic glyphs
         run: |
           FONT="$(fc-match -f '%{file}' 'Noto Sans CJK SC' | head -n 1)"
-          test -n "$FONT"
-          echo "Using font: $FONT"
-          .venv/bin/python tools/build-locales.py --font "$FONT" --license scripts/leonida_dispatch/locale/OFL.txt
+          FALLBACK="$(fc-match -f '%{file}' 'Noto Sans' | head -n 1)"
+          test -n "$FONT" && test -n "$FALLBACK"
+          echo "Primary font: $FONT"
+          echo "Fallback font: $FALLBACK"
+          .venv/bin/python tools/build-locales.py --font "$FONT" --fallback-font "$FALLBACK" --license scripts/leonida_dispatch/locale/OFL.txt
 
       - name: Verify generated Russian resources
         run: |
@@ -51,7 +53,9 @@ jobs:
           required = [0x401, *range(0x410, 0x450), 0x451]
           missing = [c for c in required if not re.search(rf"^    \\[{c}\\] =", glyphs, re.M)]
           assert not missing, f"Missing Cyrillic glyph metrics: {missing}"
-          print(f"OK: {len(catalog)} game strings, {len(launcher)} launcher strings, Cyrillic glyphs present")
+          for code in required:
+              assert (root / "scripts/leonida_dispatch/locale/glyphs" / f"{code}.png").is_file(), f"Missing glyph image U+{code:04X}"
+          print(f"OK: {len(catalog)} game strings, {len(launcher)} launcher strings, Cyrillic glyph metrics and images present")
           PY
 
       - name: Commit generated resources

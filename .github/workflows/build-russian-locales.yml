@@ -1,0 +1,217 @@
+name: Build Russian localization assets
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Опубликовать публичный GitHub Release после успешной сборки'
+        required: true
+        type: boolean
+        default: false
+      release_tag:
+        description: 'Тег релиза'
+        required: true
+        type: string
+        default: 'ru-v1.0.0'
+  push:
+    branches:
+      - localization/russian
+    paths:
+      - "locales/languages.json"
+      - "tools/build-locales.py"
+      - ".github/workflows/build-russian-locales.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-locales:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out localization branch
+        uses: actions/checkout@v4
+        with:
+          ref: localization/russian
+          fetch-depth: 0
+
+      - name: Install font and Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk fonts-noto-core
+          python -m venv .venv
+          .venv/bin/python -m pip install --upgrade pip pillow fonttools
+
+      - name: Build all locale resources with Cyrillic glyphs
+        run: |
+          FONT="$(fc-match -f '%{file}' 'Noto Sans CJK SC' | head -n 1)"
+          FALLBACK="$(fc-match -f '%{file}' 'Noto Sans' | head -n 1)"
+          test -n "$FONT" && test -n "$FALLBACK"
+          echo "Primary font: $FONT"
+          echo "Fallback font: $FALLBACK"
+          .venv/bin/python tools/build-locales.py --font "$FONT" --fallback-font "$FALLBACK" --license scripts/leonida_dispatch/locale/OFL.txt
+
+      - name: Verify generated Russian resources
+        run: |
+          .venv/bin/python - <<'PY'
+          import json, pathlib, re
+          root = pathlib.Path(".")
+          registry = json.loads((root / "locales/languages.json").read_text(encoding="utf-8"))
+          assert any(x["id"] == "ru" and x["suffix"] == "ru" for x in registry)
+          catalog = json.loads((root / "locales/ru.json").read_text(encoding="utf-8"))
+          launcher = json.loads((root / "locales/launcher/ru.json").read_text(encoding="utf-8"))
+          assert len(catalog) == 2817
+          assert len(launcher) == 241
+          assert (root / "scripts/lib/leonida_dispatch/langues/lang_ru.luau").is_file()
+          assert (root / "scripts/leonida_dispatch/locale/atlas_1.png").is_file()
+          glyphs = (root / "scripts/lib/leonida_dispatch/langues/locale_glyphs.luau").read_text(encoding="utf-8")
+          required = [0x401, *range(0x410, 0x450), 0x451]
+          missing = [c for c in required if not re.search(rf"^    \[{c}\] =", glyphs, re.M)]
+          assert not missing, f"Missing Cyrillic glyph metrics: {missing}"
+          for code in required:
+              assert (root / "scripts/leonida_dispatch/locale/glyphs" / f"{code}.png").is_file(), f"Missing glyph image U+{code:04X}"
+          print(f"OK: {len(catalog)} game strings, {len(launcher)} launcher strings, Cyrillic glyph metrics and images present")
+          PY
+
+      - name: Commit generated resources
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scripts/lib/leonida_dispatch/langues scripts/leonida_dispatch/locale installer/launcher-locales.json installer/LauncherLanguages.cs mods.json
+          if git diff --cached --quiet; then
+            echo "Generated resources are already up to date."
+          else
+            git commit -m "Build Russian localization resources"
+            git push origin localization/russian
+          fi
+
+      - name: Package VISE mod archive
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from zipfile import ZIP_DEFLATED, ZipFile
+
+          root = Path('.')
+          manifest = json.loads((root / 'mods.json').read_text(encoding='utf-8'))
+          entries = {'mods.json'}
+          for item in manifest['files']:
+              path = Path(item.rstrip('/'))
+              if path.is_dir():
+                  entries.update(p.as_posix() for p in path.rglob('*') if p.is_file())
+              elif path.is_file():
+                  entries.add(path.as_posix())
+              else:
+                  raise SystemExit(f'Manifest entry is missing: {item}')
+
+          archive = Path('Leonida-Dispatch-Russian.zip')
+          with ZipFile(archive, 'w', ZIP_DEFLATED, compresslevel=9) as z:
+              for name in sorted(entries):
+                  z.write(root / name, name)
+          with ZipFile(archive) as z:
+              names = set(z.namelist())
+              required = {
+                  'mods.json',
+                  'scripts/lib/leonida_dispatch/langues/lang_ru.luau',
+                  'scripts/lib/leonida_dispatch/langues/lang_ru_part_1.luau',
+                  'scripts/lib/leonida_dispatch/langues/lang_ru_part_2.luau',
+                  'scripts/lib/leonida_dispatch/langues/locale_glyphs.luau',
+                  'scripts/leonida_dispatch/locale/atlas_1.png',
+              }
+              missing = sorted(required - names)
+              if missing:
+                  raise SystemExit(f'Archive is missing required Russian files: {missing}')
+          print(f'Created {archive} with {len(entries)} files ({archive.stat().st_size} bytes)')
+          PY
+
+      - name: Upload install archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: Leonida-Dispatch-Russian
+          path: Leonida-Dispatch-Russian.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  build-launcher:
+    needs: build-locales
+    runs-on: windows-latest
+    steps:
+      - name: Check out localization branch
+        uses: actions/checkout@v4
+        with:
+          ref: localization/russian
+          fetch-depth: 0
+
+      - name: Download and verify the latest VISE Runner Bundle
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $release = Invoke-RestMethod -Uri "https://api.github.com/repos/letilav0/VISE/releases/latest" -Headers @{ "User-Agent" = "Leonida-Dispatch-Builder" }
+          $asset = $release.assets | Where-Object { $_.name -match '^VISE-Runner-Bundle-[0-9.]+-windows-x64\.zip$' } | Select-Object -First 1
+          if (-not $asset) { throw "Latest VISE release has no Windows Runner Bundle." }
+          $destination = Join-Path $PWD "installer/vise-bundle.zip"
+          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $destination
+          if ($asset.digest -and $asset.digest.StartsWith("sha256:")) {
+            $actual = (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash.ToLowerInvariant()
+            $expected = $asset.digest.Substring(7).ToLowerInvariant()
+            if ($actual -ne $expected) { throw "VISE Runner Bundle SHA-256 mismatch." }
+          }
+          if (-not (Test-Path (Join-Path $PWD "installer/vise-bundle.zip"))) { throw "VISE bundle download failed." }
+          Write-Host "Verified $($asset.name) from VISE $($release.tag_name)."
+
+      - name: Build Russian Windows launcher
+        shell: pwsh
+        run: |
+          .\installer\build-installer.ps1
+          if (-not (Test-Path ".\LeonidaDispatchLauncher.exe")) { throw "Launcher executable was not created." }
+          if ((Get-Item ".\LeonidaDispatchLauncher.exe").Length -lt 1000000) { throw "Launcher executable is unexpectedly small." }
+
+      - name: Upload Russian launcher
+        uses: actions/upload-artifact@v4
+        with:
+          name: Leonida-Dispatch-Russian-Launcher
+          path: LeonidaDispatchLauncher.exe
+          if-no-files-found: error
+          retention-days: 30
+
+  publish-release:
+    needs: [build-locales, build-launcher]
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_release == true }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out localization branch
+        uses: actions/checkout@v4
+        with:
+          ref: localization/russian
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+
+      - name: Prepare release files
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp release-assets/Leonida-Dispatch-Russian/Leonida-Dispatch-Russian.zip dist/
+          cp release-assets/Leonida-Dispatch-Russian-Launcher/LeonidaDispatchLauncher.exe dist/
+          cp RELEASE_RU.md dist/
+          cp THIRD-PARTY-NOTICES.txt dist/
+          test -s dist/Leonida-Dispatch-Russian.zip
+          test -s dist/LeonidaDispatchLauncher.exe
+          ls -lh dist
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release/tag $RELEASE_TAG already exists; refusing to overwrite it."
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --target localization/russian \
+            --title "Leonida Dispatch — Russian Edition $RELEASE_TAG" \
+            --notes-file RELEASE_RU.md

@@ -28,13 +28,17 @@ T.test("dispatch catalogue: new pedestrian calls use supported crime types", fun
         assault_witness = { crime = "disturbance", on_foot = true },
         attempted_theft = { crime = "theft", on_foot = true },
     }
+    local found = {}
     for _, kind in calls do
         local spec = expected[kind.id]
         if spec ~= nil then
+            found[kind.id] = true
             T.equal(kind.crime, spec.crime)
             T.equal(kind.on_foot, spec.on_foot)
             T.truthy(type(kind.brief) == "string" and #kind.brief > 0)
             T.truthy(type(kind.more) == "table" and #kind.more >= 2)
         end
     end
+    T.truthy(found.assault_witness)
+    T.truthy(found.attempted_theft)
 end)

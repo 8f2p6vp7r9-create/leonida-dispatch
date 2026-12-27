@@ -1,6 +1,7 @@
 name: Build Russian localization assets
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - localization/russian

@@ -75,6 +75,12 @@ local calls = {
         warrant = 0.05, contraband = 0.1, record = { registration = "Expired" },
     },
     {
+        id = "uninsured", title = "Conduite sans assurance", weight = 1.4,
+        brief = "Un lecteur de plaques signale un vehicule dont l'assurance est absente. Controlez le conducteur et verifiez ses documents.",
+        moods = { flee_early = 0.08, flee_late = 0.08, stall = 0.2 },
+        warrant = 0.03, contraband = 0.1, record = { insurance = "None" },
+    },
+    {
         id = "fugitive", title = "Fugitif recherche", weight = 1.2,
         brief = "Un conducteur muni d'un mandat d'arret actif a ete repere.",
         flee = 0.4, warrant = 1.0, contraband = 0.4,
@@ -292,6 +298,7 @@ local variants = {
     hitrun = { "Delit de fuite confirme dans le secteur.", "Un conducteur a quitte les lieux d'un accident." },
     suspended = { "Un conducteur sous suspension de permis a ete repere.", "Controle de plaque positif pour permis suspendu." },
     expired = { "Un vehicule circule avec une immatriculation expiree.", "Le controle de plaque signale des papiers perimes." },
+    uninsured = { "Controle de plaque positif : assurance absente.", "Un vehicule circule sans assurance valide. Procedez a une verification." },
     fugitive = { "Un individu recherche par la justice a ete localise en voiture.", "Mandat actif sur un conducteur dans le secteur." },
     pursuit = { "Une unite signale un refus d'obtemperer en cours.", "Un vehicule en fuite necessite une patrouille supplementaire." },
     robbery = { "Vol a main armee confirme. Un suspect a pris la fuite en voiture.", "Une unite recherche le vehicule d'un braquage." },

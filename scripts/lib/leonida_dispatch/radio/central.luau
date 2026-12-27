@@ -496,8 +496,8 @@ return function(M: any)
     -- Radio pages
     -- ---------------------------------------------------------------------------
     V.central_titles = { plates = "FICHIER DES PLAQUES", units = "SITUATION DES UNITES", shift_orders = "CONSIGNES DE PATROUILLE",
-        routes = "ITINERAIRES GPS", figures = "BILAN DU SERVICE" }
-    V.central_parents = { plates = "central", units = "support", shift_orders = "duty", routes = "vehicle", figures = "duty" }
+        routes = "ITINERAIRES GPS", figures = "BILAN DU SERVICE", overview = "SYNTHESE DE PATROUILLE" }
+    V.central_parents = { plates = "central", units = "support", shift_orders = "duty", routes = "vehicle", figures = "duty", overview = "root" }
 
     local UNIT_NAMES: { [string]: string } = { assist = "Renfort de police", assist2 = "Renfort de police", assist3 = "Renfort de police",
         swat = "Renfort SWAT", chase = "Unite de poursuite", chase2 = "Unite de poursuite", lane = "Securiser la voie" }
@@ -548,6 +548,7 @@ return function(M: any)
             if category == "root" then
                 if s.duty then
                     table.insert(list, 1, advice(s, row))
+                    table.insert(list, row("Vue d'ensemble", "page", "Statut, intervention et consignes de patrouille.", true, "overview"))
                 end
             elseif category == "central" then
                 table.insert(list, row("Fichier des plaques", "page", "Verifier un vehicule sans l'arreter.", s.duty, "plates"))
@@ -569,7 +570,35 @@ return function(M: any)
             return nil
         end
         local out = {}
-        if category == "plates" then
+        if category == "overview" then
+            local current = M.stop()
+            local status = if not s.duty then "HORS SERVICE" elseif s.busy then "OCCUPE"
+                elseif s.offer then "APPEL EN ATTENTE" else "DISPONIBLE"
+            local incident_name = if s.offer then (s.offer_title or "Appel en attente")
+                elseif current ~= nil and current.kind ~= nil then current.kind.title
+                elseif V.shootout ~= nil then "Fusillade en cours"
+                elseif V.scene ~= nil then "Accident en cours"
+                elseif V.respond ~= nil then "Intervention en cours"
+                elseif V.bolo ~= nil then "Recherche de vehicule"
+                else "Aucune intervention active"
+            table.insert(out, row("Statut de l'unite", "none", "Votre disponibilite actuelle.", true, nil, status))
+            table.insert(out, row("Intervention", "none", "Situation du dernier appel ou de l'intervention en cours.", true, nil, incident_name))
+            table.insert(out, row("Poursuite", "none", "Etat de la poursuite en cours.", true, nil, if s.pursuit then "ACTIVE" else "AUCUNE"))
+            table.insert(out, row("Prisonniers", "none", "Detenus en attente de transport.", true, nil, tostring(s.prisoners or 0)))
+            table.insert(out, row("Reputation", "none", "Fiabilite professionnelle.", true, nil, string.format("%d / 100", math.floor(V.rep or 0))))
+            local order = V.shift_order()
+            table.insert(out, row("Consigne suivie", "none", "Progression de l'objectif de patrouille.", true, nil,
+                if order ~= nil then string.format("%d / %d", order.done, order.goal) else "AUCUNE"))
+            local engaged = 0
+            for _, task in C.BACKUP_TASKS or {} do
+                if V.backups ~= nil and V.backups[task] ~= nil then engaged += 1 end
+            end
+            if V.air_support ~= nil then engaged += 1 end
+            table.insert(out, row("Renforts mobilises", "none", "Nombre d'unites actuellement engagees.", true, nil, tostring(engaged)))
+            if incident() ~= nil then
+                table.insert(out, row("GPS vers intervention", "route", "Tracer l'itineraire vers l'intervention en cours.", true, "incident", "GPS"))
+            end
+        elseif category == "plates" then
             local tg = V.radar.tgt
             table.insert(out, row("Verifier la plaque devant moi", "plate_check",
                 if tg ~= nil then "Plaque " .. tg.plate .. ", droit devant." else "Placez-vous derriere un vehicule.", s.duty and tg ~= nil))

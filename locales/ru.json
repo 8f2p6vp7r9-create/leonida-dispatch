@@ -428,7 +428,7 @@
   "Bien sur. ": "Конечно. ",
   "Bilan du service": "Итоги смены",
   "Billet ${1} ecrit : {2}. Ecrivez davantage ou laissez-les partir.": "Штраф на сумму ${1} выписан: {2}. Выпишите дополнительные штрафы или отпустите нарушителя.",
-  "Billet {1} $ vers {2} : {3}": "Штраф {1} $ для {2}: {3}",
+  "Billet {1} $ vers {2} : {3}": "Штраф на сумму ${1} для {2}: {3}",
   "Blinde vole": "Угнанная бронемашина",
   "Blindes voles": "Угнанные бронемашины",
   "Bloque l'apparition de nouveaux animaux pendant le service (filtre d'apparition VISE 0.5.0). Les animaux deja presents restent.": "Blocks new animal spawns while on duty (VISE spawn filter). Animals already around stay.",

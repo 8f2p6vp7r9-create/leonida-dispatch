@@ -6,6 +6,8 @@ on:
       - localization/russian
     paths:
       - "locales/languages.json"
+      - "tools/build-locales.py"
+      - ".github/workflows/build-russian-locales.yml"
 
 permissions:
   contents: write

@@ -2815,5 +2815,9 @@
   "{1}={2} installed {3}": "{1}={2}, установлено: {3}",
   "{1}{2} XP (menu). Maintenant {3} XP, {4}.": "{1}{2} XP (меню). Теперь {3} XP, {4}.",
   "{1}{2} XP{3} : {4}": "{1}{2} XP{3}: {4}",
-  "简体中文": "Китайский (упрощённый)"
+  "简体中文": "Китайский (упрощённый)",
+  "Conduite sans assurance": "Управление без страховки",
+  "Un lecteur de plaques signale un vehicule dont l'assurance est absente. Controlez le conducteur et verifiez ses documents.": "Система распознавания номеров сообщает об отсутствии страховки. Остановите водителя и проверьте документы.",
+  "Controle de plaque positif : assurance absente.": "Проверка номера подтвердила отсутствие страховки.",
+  "Un vehicule circule sans assurance valide. Procedez a une verification.": "Автомобиль движется без действующей страховки. Проведите проверку."
 }

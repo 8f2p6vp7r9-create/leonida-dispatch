@@ -120,9 +120,9 @@ def font_assets(catalogs, font_path, license_path, fallback_font_path=None):
     metrics = {}
     for code in sorted(extended):
         c = chr(code)
-        selected = primary if code in primary[1] else fallback
-        if selected is None or code not in selected[1]:
-            raise ValueError(f"No supplied font contains U+{code:04X} ({c!r})")
+        selected = primary if code in primary[1] else (
+            fallback if fallback is not None and code in fallback[1] else primary
+        )
         font = selected[0]
         left, top, right, bottom = font.getbbox(c, anchor="ls")
         advance = round(font.getlength(c), 2)

@@ -2,6 +2,17 @@ name: Build Russian localization assets
 
 on:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Опубликовать публичный GitHub Release после успешной сборки'
+        required: true
+        type: boolean
+        default: false
+      release_tag:
+        description: 'Тег релиза'
+        required: true
+        type: string
+        default: 'ru-v1.0.0'
   push:
     branches:
       - localization/russian
@@ -161,3 +172,46 @@ jobs:
           path: LeonidaDispatchLauncher.exe
           if-no-files-found: error
           retention-days: 30
+
+  publish-release:
+    needs: [build-locales, build-launcher]
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_release == true }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out localization branch
+        uses: actions/checkout@v4
+        with:
+          ref: localization/russian
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+
+      - name: Prepare release files
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp release-assets/Leonida-Dispatch-Russian/Leonida-Dispatch-Russian.zip dist/
+          cp release-assets/Leonida-Dispatch-Russian-Launcher/LeonidaDispatchLauncher.exe dist/
+          cp RELEASE_RU.md dist/
+          cp THIRD-PARTY-NOTICES.txt dist/
+          test -s dist/Leonida-Dispatch-Russian.zip
+          test -s dist/LeonidaDispatchLauncher.exe
+          ls -lh dist
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release/tag $RELEASE_TAG already exists; refusing to overwrite it."
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --target localization/russian \
+            --title "Leonida Dispatch — Russian Edition $RELEASE_TAG" \
+            --notes-file RELEASE_RU.md

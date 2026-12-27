@@ -88,10 +88,24 @@ def pack(values, path):
         raise ValueError(f"Catalog exceeds VISE source limit: {path.name}")
 
 
-def font_assets(catalogs, font_path, license_path):
+def font_assets(catalogs, font_path, license_path, fallback_font_path=None):
     from PIL import Image, ImageDraw, ImageFont
+    from fontTools.ttLib import TTCollection, TTFont
     size, atlas_width, atlas_height = 40, 2048, 2048
-    font = ImageFont.truetype(str(font_path), size)
+
+    def load_font(path):
+        image_font = ImageFont.truetype(str(path), size)
+        if str(path).lower().endswith(".ttc"):
+            collection = TTCollection(str(path))
+            cmap = set().union(*(set(table.cmap) for face in collection.fonts
+                                 for table in face["cmap"].tables if table.isUnicode()))
+        else:
+            face = TTFont(str(path))
+            cmap = set().union(*(set(table.cmap) for table in face["cmap"].tables if table.isUnicode()))
+        return image_font, cmap
+
+    primary = load_font(font_path)
+    fallback = load_font(fallback_font_path) if fallback_font_path else None
     extended = set(range(32, 127)) | set(range(160, 384)) | set(range(0x2000, 0x2070)) | {0xFFFD}
     # Source keys can also be displayed as a fallback; include them alongside translations.
     for values in catalogs.values():
@@ -106,6 +120,10 @@ def font_assets(catalogs, font_path, license_path):
     metrics = {}
     for code in sorted(extended):
         c = chr(code)
+        selected = primary if code in primary[1] else fallback
+        if selected is None or code not in selected[1]:
+            raise ValueError(f"No supplied font contains U+{code:04X} ({c!r})")
+        font = selected[0]
         left, top, right, bottom = font.getbbox(c, anchor="ls")
         advance = round(font.getlength(c), 2)
         w, h = max(0, right - left), max(0, bottom - top)
@@ -139,6 +157,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--font", type=Path)
     parser.add_argument("--license", type=Path)
+    parser.add_argument("--fallback-font", type=Path,
+                        help="Fallback font for characters missing from the primary font")
     args = parser.parse_args()
     catalogs = {}
     for code, suffix in LANGUAGES.items():
@@ -183,9 +203,9 @@ def main():
         if set(values) != baseline:
             raise ValueError(f"Missing or extra message keys in {code}")
     if args.font and args.license:
-        font_assets(catalogs, args.font, args.license)
-    elif args.font or args.license:
-        parser.error("--font and --license must be used together")
+        font_assets(catalogs, args.font, args.license, args.fallback_font)
+    elif args.font or args.license or args.fallback_font:
+        parser.error("--font and --license must be used together; --fallback-font is optional")
     # a character without its picture shows as "?" in the game
     known = {int(code) for code in re.findall(r"^    \[(\d+)\] =", (ROOT / "scripts/lib/leonida_dispatch/langues/locale_glyphs.luau").read_text(encoding="utf-8"), re.M)}
     missing = sorted({c for values in catalogs.values() for text in values.values() for c in text if ord(c) >= 32 and ord(c) not in known})

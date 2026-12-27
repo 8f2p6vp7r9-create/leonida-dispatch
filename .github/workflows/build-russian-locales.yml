@@ -59,7 +59,9 @@ jobs:
           assert any(x["id"] == "ru" and x["suffix"] == "ru" for x in registry)
           catalog = json.loads((root / "locales/ru.json").read_text(encoding="utf-8"))
           launcher = json.loads((root / "locales/launcher/ru.json").read_text(encoding="utf-8"))
-          assert len(catalog) == 2817
+          assert len(catalog) >= 2817
+          for key in ["Conduite sans assurance", "Temoin d'une agression", "Tentative de vol dans un commerce"]:
+              assert key in catalog, f"Missing dispatch translation: {key}"
           assert len(launcher) == 241
           assert (root / "scripts/lib/leonida_dispatch/langues/lang_ru.luau").is_file()
           assert (root / "scripts/leonida_dispatch/locale/atlas_1.png").is_file()

@@ -2,6 +2,14 @@ name: Build launcher preview
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - feature/ru-dispatch-expansions
+    paths:
+      - "installer/**"
+      - "mods.json"
+      - "plugins/**"
+      - "scripts/**"
   push:
     branches:
       - feature/launcher-redesign

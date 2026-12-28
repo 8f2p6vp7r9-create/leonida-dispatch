@@ -16,6 +16,7 @@ on:
   push:
     branches:
       - localization/russian
+      - feature/launcher-redesign-v2
     paths:
       - "locales/languages.json"
       - "tools/build-locales.py"

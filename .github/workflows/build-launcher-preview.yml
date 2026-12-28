@@ -1,0 +1,81 @@
+name: Build launcher preview
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/launcher-redesign
+    paths:
+      - "installer/**"
+      - "mods.json"
+      - "plugins/**"
+      - "scripts/**"
+      - ".github/workflows/build-launcher-preview.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-launcher:
+    runs-on: windows-latest
+    steps:
+      - name: Check out launcher redesign
+        uses: actions/checkout@v4
+
+      - name: Verify launcher inputs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $required = @(
+            "installer/Installer.cs",
+            "installer/LauncherLanguages.cs",
+            "installer/logo.png",
+            "installer/launcher-locales.json",
+            "mods.json",
+            "plugins/leonida_native.asi",
+            "plugins/leonida_fr_swat.asi",
+            "plugins/leonida_rs.asi",
+            "plugins/leonida_ui.asi"
+          )
+          foreach ($file in $required) {
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf)) {
+              throw "Required launcher input is missing: $file"
+            }
+          }
+          Write-Host "All launcher source files and embedded assets are present."
+
+      - name: Download latest VISE Runner Bundle
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $release = Invoke-RestMethod -Uri "https://api.github.com/repos/letilav0/VISE/releases/latest" -Headers @{ "User-Agent" = "Leonida-Dispatch-Launcher-CI" }
+          $asset = $release.assets | Where-Object { $_.name -match '^VISE-Runner-Bundle-[0-9.]+-windows-x64\.zip$' } | Select-Object -First 1
+          if (-not $asset) { throw "Latest VISE release has no Windows Runner Bundle." }
+          $destination = Join-Path $PWD "installer/vise-bundle.zip"
+          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $destination
+          if ($asset.digest -and $asset.digest.StartsWith("sha256:")) {
+            $actual = (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash.ToLowerInvariant()
+            $expected = $asset.digest.Substring(7).ToLowerInvariant()
+            if ($actual -ne $expected) { throw "VISE Runner Bundle SHA-256 mismatch." }
+          }
+          if (-not (Test-Path -LiteralPath $destination -PathType Leaf)) { throw "VISE bundle download failed." }
+          Write-Host "Downloaded $($asset.name) from VISE $($release.tag_name)."
+
+      - name: Compile Windows launcher
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          .\installer\build-installer.ps1
+          $exe = Join-Path $PWD "LeonidaDispatchLauncher.exe"
+          if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw "Launcher executable was not created." }
+          $file = Get-Item -LiteralPath $exe
+          if ($file.Length -lt 1000000) { throw "Launcher executable is unexpectedly small ($($file.Length) bytes)." }
+          Write-Host "Launcher compiled: $($file.Length) bytes"
+
+      - name: Upload preview executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: Leonida-Dispatch-Launcher-Preview
+          path: LeonidaDispatchLauncher.exe
+          if-no-files-found: error
+          retention-days: 14

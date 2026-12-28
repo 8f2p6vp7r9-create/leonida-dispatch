@@ -1194,19 +1194,19 @@ class MainForm : Form
         playCard.Paint += (s, e) =>
         {
             var g = e.Graphics;
-            using (var pen = new Pen(Theme.Border)) g.DrawLine(pen, 16, 151, 384, 151);
-            using (var b = new SolidBrush(Theme.Sky)) g.FillEllipse(b, 16, 166, 6, 6);
+            using (var pen = new Pen(Theme.Border)) g.DrawLine(pen, 16, 155, 384, 155);
+            using (var b = new SolidBrush(Theme.Sky)) g.FillEllipse(b, 16, 168, 6, 6);
         };
         PlaceLabel(playCard, LauncherLocale.T("Commandes"), fBtnBig, Theme.Text, 16, 11, 368, 28);
         btnStart.Kind = PBtn.K.Accent; btnStart.Text = LauncherLocale.T("Lancer le jeu").ToUpper(); btnStart.Glyph = "\uE768"; btnStart.Font = fStart; btnStart.SetBounds(16, 45, 368, 54);
         rowSeriesS.Title = LauncherLocale.T("Mode Series S"); rowSeriesS.Desc = LauncherLocale.T("Pour les runners utilisant launch.ps1. Désactivé = Series X.");
-        rowSeriesS.On = StartAsSeriesS; rowSeriesS.SetBounds(16, 104, 368, 43);
+        rowSeriesS.On = StartAsSeriesS; rowSeriesS.SetBounds(16, 99, 368, 52);
         rowSeriesS.Changed += (s, e) => CfgSet("series_s", rowSeriesS.On ? "1" : "0");
-        PlaceLabel(playCard, LauncherLocale.T("Mises à jour"), fLabel, Theme.Sky, 16, 160, 188, 22, homeUpdate);
-        PlaceLabel(playCard, LauncherLocale.T("Recherche en cours…"), fLabel, Theme.Muted, 16, 184, 188, 18, homeLatest);
+        PlaceLabel(playCard, LauncherLocale.T("Mises à jour"), fLabel, Theme.Sky, 16, 162, 188, 22, homeUpdate);
+        PlaceLabel(playCard, LauncherLocale.T("Recherche en cours…"), fLabel, Theme.Muted, 16, 186, 188, 18, homeLatest);
         homeUpdate.AutoEllipsis = homeLatest.AutoEllipsis = true;
         btnHomeUpdate.Text = LauncherLocale.T("Mises à jour"); btnHomeUpdate.Font = fLabel;
-        btnHomeUpdate.SetBounds(216, 164, 168, 38);
+        btnHomeUpdate.SetBounds(216, 165, 168, 38);
         playCard.Controls.AddRange(new Control[] { btnStart, rowSeriesS, btnHomeUpdate });
         btnHomeUpdate.Click += (s, e) => ShowPage(3);
 

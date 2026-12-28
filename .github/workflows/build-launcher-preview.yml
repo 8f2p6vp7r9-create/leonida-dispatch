@@ -1,4 +1,5 @@
 name: Build launcher preview
+# Compiles the Windows launcher and uploads a preview artifact.
 
 on:
   workflow_dispatch:

@@ -1297,12 +1297,23 @@ class MainForm : Form
         PlaceLabel(card, "", fSub, Theme.Muted, 20, 440, 360, 58, downloadDetail);
         downloadBar.SetBounds(0, 513, 400, 5); card.Controls.Add(downloadBar);
         var notes = Card(p, 448, 98, 700, 518);
-        PlaceLabel(notes, LauncherLocale.T("Notes de version"), fBtnBig, Theme.Text, 20, 18, 640, 28);
+        PlaceLabel(notes, LauncherLocale.T("Nouveautés de Leonida Dispatch"), fBtnBig, Theme.Text, 20, 18, 640, 28);
+        PlaceLabel(notes, LauncherLocale.T("APERÇU DES NOUVELLES INTERVENTIONS"), fLabel, Theme.Sky, 20, 54, 650, 22);
+        var featureOne = Card(notes, 20, 86, 660, 92);
+        PlaceLabel(featureOne, LauncherLocale.T("Conduite sans assurance"), fBtnBig, Theme.Text, 16, 10, 620, 25);
+        PlaceLabel(featureOne, LauncherLocale.T("Un conducteur est signalé sans assurance valide. Vérifiez le véhicule et gérez l'intervention."), fSub, Theme.Muted, 16, 40, 620, 38);
+        var featureTwo = Card(notes, 20, 190, 660, 92);
+        PlaceLabel(featureTwo, LauncherLocale.T("Témoin d'une agression"), fBtnBig, Theme.Text, 16, 10, 620, 25);
+        PlaceLabel(featureTwo, LauncherLocale.T("Recueillez le témoignage et recherchez le suspect après une agression signalée."), fSub, Theme.Muted, 16, 40, 620, 38);
+        var featureThree = Card(notes, 20, 294, 660, 92);
+        PlaceLabel(featureThree, LauncherLocale.T("Tentative de vol en magasin"), fBtnBig, Theme.Text, 16, 10, 620, 25);
+        PlaceLabel(featureThree, LauncherLocale.T("Intervenez sur un vol à l'étalage signalé avant que le suspect ne quitte les lieux."), fSub, Theme.Muted, 16, 40, 620, 38);
+        PlaceLabel(notes, LauncherLocale.T("La page « Сводка патруля » du CAD regroupe l'état de l'équipe, les poursuites et la progression."), fSub, Theme.Sky, 20, 402, 650, 64);
         releaseNotes.ReadOnly = true; releaseNotes.ScrollBars = RichTextBoxScrollBars.Vertical; releaseNotes.DetectUrls = false;
         releaseNotes.BorderStyle = BorderStyle.None; releaseNotes.BackColor = Theme.Panel; releaseNotes.ForeColor = Theme.Muted;
-        releaseNotes.Font = new Font(LauncherLocale.Font("Segoe UI"), 10f); releaseNotes.SetBounds(20, 56, 664, 446);
+        releaseNotes.Font = new Font(LauncherLocale.Font("Segoe UI"), 10f); releaseNotes.SetBounds(20, 470, 664, 30);
         releaseNotes.HandleCreated += (s, e) => { try { SetWindowTheme(releaseNotes.Handle, "DarkMode_Explorer", null); } catch { } };
-        releaseNotes.Text = LauncherLocale.T("Les notes apparaîtront après la vérification des mises à jour.");
+        releaseNotes.Text = LauncherLocale.T("Notes de version seront affichées ici après vérification.");
         notes.Controls.Add(releaseNotes);
     }
 

@@ -110,17 +110,17 @@ static class LauncherLocale
 static class Theme
 {
     // Colours of the Leonida Dispatch banner: asphalt black, white lettering, electric blue.
-    public static readonly Color Bg = Color.FromArgb(11, 12, 14);
-    public static readonly Color Bar = Color.FromArgb(5, 6, 7);
-    public static readonly Color Panel = Color.FromArgb(22, 23, 27);
-    public static readonly Color Field = Color.FromArgb(32, 34, 39);
-    public static readonly Color Border = Color.FromArgb(54, 57, 65);
+    public static readonly Color Bg = Color.FromArgb(8, 13, 22);
+    public static readonly Color Bar = Color.FromArgb(5, 10, 18);
+    public static readonly Color Panel = Color.FromArgb(16, 25, 38);
+    public static readonly Color Field = Color.FromArgb(23, 35, 51);
+    public static readonly Color Border = Color.FromArgb(43, 62, 83);
     public static readonly Color Text = Color.FromArgb(250, 250, 252);
     public static readonly Color Muted = Color.FromArgb(171, 175, 184);
-    public static readonly Color Blue = Color.FromArgb(20, 105, 255);
-    public static readonly Color Sky = Color.FromArgb(122, 173, 255); // blue text on black
+    public static readonly Color Blue = Color.FromArgb(0, 153, 255);
+    public static readonly Color Sky = Color.FromArgb(92, 202, 255); // blue text on black
     public static readonly Color Red = Color.FromArgb(255, 92, 92);
-    public static readonly Color Green = Color.FromArgb(76, 214, 134);
+    public static readonly Color Green = Color.FromArgb(62, 220, 165);
     public static readonly Color Amber = Color.FromArgb(255, 186, 73);
 
     // Leaning shape, same slant as the letters of the banner.
@@ -1548,6 +1548,7 @@ class MainForm : Form
     {
         var host = (Control)sender;
         var g = pe.Graphics;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
         g.InterpolationMode = InterpolationMode.HighQualityBicubic;
         g.PixelOffsetMode = PixelOffsetMode.HighQuality;
         if (logo != null)
@@ -1555,7 +1556,28 @@ class MainForm : Form
             float scale = (float)host.Width / logo.Width, source = host.Height / scale;
             g.DrawImage(logo, host.ClientRectangle, new RectangleF(0, Math.Max(0, (logo.Height - source) * 0.45f), logo.Width, source), GraphicsUnit.Pixel);
         }
-        var fade = new Rectangle(0, host.Height - 44, host.Width, 44);
+        // Deep navy overlays give the existing artwork a cleaner, cinematic dashboard treatment.
+        using (var shade = new LinearGradientBrush(host.ClientRectangle,
+            Color.FromArgb(178, 4, 12, 24), Color.FromArgb(28, 4, 12, 24), 0f))
+            g.FillRectangle(shade, host.ClientRectangle);
+        using (var leftShade = new LinearGradientBrush(host.ClientRectangle,
+            Color.FromArgb(145, 3, 10, 20), Color.FromArgb(0, 3, 10, 20), 0f))
+            g.FillRectangle(leftShade, host.ClientRectangle);
+        using (var accent = new LinearGradientBrush(new Rectangle(32, 246, 4, 78),
+            Theme.Sky, Theme.Blue, 90f))
+            g.FillRectangle(accent, 32, 246, 4, 78);
+        using (var small = new Font(LauncherLocale.Font("Segoe UI Semibold"), 9f))
+        using (var head = new Font(LauncherLocale.Font("Segoe UI Black"), 27f, FontStyle.Bold))
+        using (var sub = new Font(LauncherLocale.Font("Segoe UI"), 11f))
+        using (var white = new SolidBrush(Theme.Text))
+        using (var muted = new SolidBrush(Color.FromArgb(220, 211, 224, 239)))
+        using (var blue = new SolidBrush(Theme.Sky))
+        {
+            g.DrawString(LauncherLocale.T("CENTRAL DE POLICE · LEONIDA"), small, blue, 52, 248);
+            g.DrawString(LauncherLocale.T("VOTRE PROCHAINE PATROUILLE"), head, white, 50, 268);
+            g.DrawString(LauncherLocale.T("Préparez votre service et gardez le contrôle de la situation."), sub, muted, 53, 311);
+        }
+        var fade = new Rectangle(0, host.Height - 58, host.Width, 58);
         using (var b = new LinearGradientBrush(new Rectangle(0, fade.Y - 1, fade.Width, fade.Height + 2), Color.FromArgb(0, Theme.Bg), Theme.Bg, 90f)) g.FillRectangle(b, fade);
     }
 

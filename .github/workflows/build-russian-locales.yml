@@ -19,6 +19,7 @@ on:
     paths:
       - "locales/languages.json"
       - "tools/build-locales.py"
+      - "installer/**"
       - ".github/workflows/build-russian-locales.yml"
 
 permissions:

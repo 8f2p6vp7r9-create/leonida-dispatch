@@ -1183,10 +1183,10 @@ class MainForm : Form
         folders.SetBounds(18, 48, 664, 30);
         folders.AccessibleName = LauncherLocale.T("Dossier du runner GTA VI");
         PlaceLabel(gameCard, LauncherLocale.T("Sélectionnez un dossier compatible."), fSub, Theme.Muted, 18, 82, 664, 22, gameInfo);
-        btnBrowse.Text = LauncherLocale.T("Parcourir"); btnBrowse.Glyph = "\\uE838"; btnBrowse.Font = fBtn; btnBrowse.SetBounds(18, 110, 214, 36);
-        btnSearch.Text = LauncherLocale.T("Détecter"); btnSearch.Glyph = "\\uE721"; btnSearch.Font = fBtn; btnSearch.SetBounds(243, 110, 214, 36);
-        btnRemove.Text = LauncherLocale.T("Désinstaller"); btnRemove.Glyph = "\\uE74D"; btnRemove.Font = fBtn; btnRemove.SetBounds(468, 110, 214, 36);
-        btnInstall.Kind = PBtn.K.Primary; btnInstall.Text = LauncherLocale.T("Installer le mod"); btnInstall.Glyph = "\\uE896"; btnInstall.Font = fBtnBig; btnInstall.SetBounds(18, 154, 664, 46);
+        btnBrowse.Text = LauncherLocale.T("Parcourir"); btnBrowse.Glyph = "\uE838"; btnBrowse.Font = fBtn; btnBrowse.SetBounds(18, 110, 214, 36);
+        btnSearch.Text = LauncherLocale.T("Détecter"); btnSearch.Glyph = "\uE721"; btnSearch.Font = fBtn; btnSearch.SetBounds(243, 110, 214, 36);
+        btnRemove.Text = LauncherLocale.T("Désinstaller"); btnRemove.Glyph = "\uE74D"; btnRemove.Font = fBtn; btnRemove.SetBounds(468, 110, 214, 36);
+        btnInstall.Kind = PBtn.K.Primary; btnInstall.Text = LauncherLocale.T("Installer le mod"); btnInstall.Glyph = "\uE896"; btnInstall.Font = fBtnBig; btnInstall.SetBounds(18, 154, 664, 46);
         bar.SetBounds(0, cardH - 5, 700, 5);
         gameCard.Controls.AddRange(new Control[] { folders, btnBrowse, btnSearch, chip, bar, btnInstall, btnRemove });
 
@@ -1198,7 +1198,7 @@ class MainForm : Form
             using (var b = new SolidBrush(Theme.Sky)) g.FillEllipse(b, 16, 166, 6, 6);
         };
         PlaceLabel(playCard, LauncherLocale.T("Commandes"), fBtnBig, Theme.Text, 16, 11, 368, 28);
-        btnStart.Kind = PBtn.K.Accent; btnStart.Text = LauncherLocale.T("Lancer le jeu").ToUpper(); btnStart.Glyph = "\\uE768"; btnStart.Font = fStart; btnStart.SetBounds(16, 45, 368, 54);
+        btnStart.Kind = PBtn.K.Accent; btnStart.Text = LauncherLocale.T("Lancer le jeu").ToUpper(); btnStart.Glyph = "\uE768"; btnStart.Font = fStart; btnStart.SetBounds(16, 45, 368, 54);
         rowSeriesS.Title = LauncherLocale.T("Mode Series S"); rowSeriesS.Desc = LauncherLocale.T("Pour les runners utilisant launch.ps1. Désactivé = Series X.");
         rowSeriesS.On = StartAsSeriesS; rowSeriesS.SetBounds(16, 104, 368, 43);
         rowSeriesS.Changed += (s, e) => CfgSet("series_s", rowSeriesS.On ? "1" : "0");

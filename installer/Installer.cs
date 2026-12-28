@@ -110,17 +110,17 @@ static class LauncherLocale
 static class Theme
 {
     // Colours of the Leonida Dispatch banner: asphalt black, white lettering, electric blue.
-    public static readonly Color Bg = Color.FromArgb(11, 12, 14);
-    public static readonly Color Bar = Color.FromArgb(5, 6, 7);
-    public static readonly Color Panel = Color.FromArgb(22, 23, 27);
-    public static readonly Color Field = Color.FromArgb(32, 34, 39);
-    public static readonly Color Border = Color.FromArgb(54, 57, 65);
+    public static readonly Color Bg = Color.FromArgb(8, 13, 22);
+    public static readonly Color Bar = Color.FromArgb(5, 10, 18);
+    public static readonly Color Panel = Color.FromArgb(16, 25, 38);
+    public static readonly Color Field = Color.FromArgb(23, 35, 51);
+    public static readonly Color Border = Color.FromArgb(43, 62, 83);
     public static readonly Color Text = Color.FromArgb(250, 250, 252);
     public static readonly Color Muted = Color.FromArgb(171, 175, 184);
-    public static readonly Color Blue = Color.FromArgb(20, 105, 255);
-    public static readonly Color Sky = Color.FromArgb(122, 173, 255); // blue text on black
+    public static readonly Color Blue = Color.FromArgb(0, 153, 255);
+    public static readonly Color Sky = Color.FromArgb(92, 202, 255); // blue text on black
     public static readonly Color Red = Color.FromArgb(255, 92, 92);
-    public static readonly Color Green = Color.FromArgb(76, 214, 134);
+    public static readonly Color Green = Color.FromArgb(62, 220, 165);
     public static readonly Color Amber = Color.FromArgb(255, 186, 73);
 
     // Leaning shape, same slant as the letters of the banner.
@@ -1171,29 +1171,42 @@ class MainForm : Form
 
         const int top = HeroH + 14, cardH = PageH - HeroH - 30;
         var gameCard = Card(p, 32, top, 700, cardH);
-        PlaceLabel(gameCard, LauncherLocale.T("Installation du mod"), fBtnBig, Theme.Text, 18, 13, 300, 28);
-        chip.Font = fPill; chip.SetBounds(330, 13, 344, 28); chip.BackColor = Theme.Panel;
+        gameCard.Paint += (s, e) =>
+        {
+            var g = e.Graphics;
+            using (var pen = new Pen(Theme.Border)) g.DrawLine(pen, 18, 42, 682, 42);
+            using (var b = new SolidBrush(Theme.Sky)) g.FillEllipse(b, 18, 19, 6, 6);
+        };
+        PlaceLabel(gameCard, LauncherLocale.T("Installation du mod"), fBtnBig, Theme.Text, 18, 11, 300, 28);
+        chip.Font = fPill; chip.SetBounds(330, 10, 344, 28); chip.BackColor = Theme.Panel;
         folders.Font = new Font(LauncherLocale.Font("Segoe UI"), 11f);
         folders.SetBounds(18, 48, 664, 30);
         folders.AccessibleName = LauncherLocale.T("Dossier du runner GTA VI");
-        PlaceLabel(gameCard, LauncherLocale.T("Sélectionnez un dossier compatible."), fSub, Theme.Muted, 18, 83, 664, 22, gameInfo);
-        btnBrowse.Text = LauncherLocale.T("Parcourir"); btnBrowse.Glyph = "\uE838"; btnBrowse.Font = fBtn; btnBrowse.SetBounds(18, 110, 214, 38);
-        btnSearch.Text = LauncherLocale.T("Détecter"); btnSearch.Glyph = "\uE721"; btnSearch.Font = fBtn; btnSearch.SetBounds(243, 110, 214, 38);
-        btnRemove.Text = LauncherLocale.T("Désinstaller"); btnRemove.Glyph = "\uE74D"; btnRemove.Font = fBtn; btnRemove.SetBounds(468, 110, 214, 38);
-        btnInstall.Kind = PBtn.K.Primary; btnInstall.Text = LauncherLocale.T("Installer le mod"); btnInstall.Glyph = "\uE896"; btnInstall.Font = fBtnBig; btnInstall.SetBounds(18, 156, 664, 44);
+        PlaceLabel(gameCard, LauncherLocale.T("Sélectionnez un dossier compatible."), fSub, Theme.Muted, 18, 82, 664, 22, gameInfo);
+        btnBrowse.Text = LauncherLocale.T("Parcourir"); btnBrowse.Glyph = "\uE838"; btnBrowse.Font = fBtn; btnBrowse.SetBounds(18, 110, 214, 36);
+        btnSearch.Text = LauncherLocale.T("Détecter"); btnSearch.Glyph = "\uE721"; btnSearch.Font = fBtn; btnSearch.SetBounds(243, 110, 214, 36);
+        btnRemove.Text = LauncherLocale.T("Désinstaller"); btnRemove.Glyph = "\uE74D"; btnRemove.Font = fBtn; btnRemove.SetBounds(468, 110, 214, 36);
+        btnInstall.Kind = PBtn.K.Primary; btnInstall.Text = LauncherLocale.T("Installer le mod"); btnInstall.Glyph = "\uE896"; btnInstall.Font = fBtnBig; btnInstall.SetBounds(18, 154, 664, 46);
         bar.SetBounds(0, cardH - 5, 700, 5);
         gameCard.Controls.AddRange(new Control[] { folders, btnBrowse, btnSearch, chip, bar, btnInstall, btnRemove });
 
         var playCard = Card(p, 748, top, 400, cardH);
-        btnStart.Kind = PBtn.K.Accent; btnStart.Text = LauncherLocale.T("Lancer le jeu").ToUpper(); btnStart.Glyph = "\uE768"; btnStart.Font = fStart; btnStart.SetBounds(16, 16, 368, 62);
+        playCard.Paint += (s, e) =>
+        {
+            var g = e.Graphics;
+            using (var pen = new Pen(Theme.Border)) g.DrawLine(pen, 16, 155, 384, 155);
+            using (var b = new SolidBrush(Theme.Sky)) g.FillEllipse(b, 16, 168, 6, 6);
+        };
+        PlaceLabel(playCard, LauncherLocale.T("Commandes"), fBtnBig, Theme.Text, 16, 11, 368, 28);
+        btnStart.Kind = PBtn.K.Accent; btnStart.Text = LauncherLocale.T("Lancer le jeu").ToUpper(); btnStart.Glyph = "\uE768"; btnStart.Font = fStart; btnStart.SetBounds(16, 45, 368, 54);
         rowSeriesS.Title = LauncherLocale.T("Mode Series S"); rowSeriesS.Desc = LauncherLocale.T("Pour les runners utilisant launch.ps1. Désactivé = Series X.");
-        rowSeriesS.On = StartAsSeriesS; rowSeriesS.SetBounds(16, 86, 368, 66);
+        rowSeriesS.On = StartAsSeriesS; rowSeriesS.SetBounds(16, 99, 368, 52);
         rowSeriesS.Changed += (s, e) => CfgSet("series_s", rowSeriesS.On ? "1" : "0");
-        PlaceLabel(playCard, LauncherLocale.T("Vérification des mises à jour…"), fLabel, Theme.Sky, 16, 158, 196, 32, homeUpdate);
-        PlaceLabel(playCard, LauncherLocale.T("Vérification en cours…"), fLabel, Theme.Muted, 16, 190, 196, 18, homeLatest);
+        PlaceLabel(playCard, LauncherLocale.T("Mises à jour"), fLabel, Theme.Sky, 16, 162, 188, 22, homeUpdate);
+        PlaceLabel(playCard, LauncherLocale.T("Recherche en cours…"), fLabel, Theme.Muted, 16, 186, 188, 18, homeLatest);
         homeUpdate.AutoEllipsis = homeLatest.AutoEllipsis = true;
         btnHomeUpdate.Text = LauncherLocale.T("Mises à jour"); btnHomeUpdate.Font = fLabel;
-        btnHomeUpdate.SetBounds(216, 162, 168, 40);
+        btnHomeUpdate.SetBounds(216, 165, 168, 38);
         playCard.Controls.AddRange(new Control[] { btnStart, rowSeriesS, btnHomeUpdate });
         btnHomeUpdate.Click += (s, e) => ShowPage(3);
 
@@ -1548,6 +1561,7 @@ class MainForm : Form
     {
         var host = (Control)sender;
         var g = pe.Graphics;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
         g.InterpolationMode = InterpolationMode.HighQualityBicubic;
         g.PixelOffsetMode = PixelOffsetMode.HighQuality;
         if (logo != null)
@@ -1555,7 +1569,28 @@ class MainForm : Form
             float scale = (float)host.Width / logo.Width, source = host.Height / scale;
             g.DrawImage(logo, host.ClientRectangle, new RectangleF(0, Math.Max(0, (logo.Height - source) * 0.45f), logo.Width, source), GraphicsUnit.Pixel);
         }
-        var fade = new Rectangle(0, host.Height - 44, host.Width, 44);
+        // Deep navy overlays give the existing artwork a cleaner, cinematic dashboard treatment.
+        using (var shade = new LinearGradientBrush(host.ClientRectangle,
+            Color.FromArgb(178, 4, 12, 24), Color.FromArgb(28, 4, 12, 24), 0f))
+            g.FillRectangle(shade, host.ClientRectangle);
+        using (var leftShade = new LinearGradientBrush(host.ClientRectangle,
+            Color.FromArgb(145, 3, 10, 20), Color.FromArgb(0, 3, 10, 20), 0f))
+            g.FillRectangle(leftShade, host.ClientRectangle);
+        using (var accent = new LinearGradientBrush(new Rectangle(32, 246, 4, 78),
+            Theme.Sky, Theme.Blue, 90f))
+            g.FillRectangle(accent, 32, 246, 4, 78);
+        using (var small = new Font(LauncherLocale.Font("Segoe UI Semibold"), 9f))
+        using (var head = new Font(LauncherLocale.Font("Segoe UI Black"), 27f, FontStyle.Bold))
+        using (var sub = new Font(LauncherLocale.Font("Segoe UI"), 11f))
+        using (var white = new SolidBrush(Theme.Text))
+        using (var muted = new SolidBrush(Color.FromArgb(220, 211, 224, 239)))
+        using (var blue = new SolidBrush(Theme.Sky))
+        {
+            g.DrawString(LauncherLocale.T("Installation du mod"), small, blue, 52, 248);
+            g.DrawString("LEONIDA DISPATCH", head, white, 50, 268);
+            g.DrawString(LauncherLocale.T("Sélectionnez un dossier compatible."), sub, muted, 53, 311);
+        }
+        var fade = new Rectangle(0, host.Height - 58, host.Width, 58);
         using (var b = new LinearGradientBrush(new Rectangle(0, fade.Y - 1, fade.Width, fade.Height + 2), Color.FromArgb(0, Theme.Bg), Theme.Bg, 90f)) g.FillRectangle(b, fade);
     }
 

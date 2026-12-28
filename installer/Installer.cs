@@ -1573,9 +1573,9 @@ class MainForm : Form
         using (var muted = new SolidBrush(Color.FromArgb(220, 211, 224, 239)))
         using (var blue = new SolidBrush(Theme.Sky))
         {
-            g.DrawString(LauncherLocale.T("CENTRAL DE POLICE · LEONIDA"), small, blue, 52, 248);
-            g.DrawString(LauncherLocale.T("VOTRE PROCHAINE PATROUILLE"), head, white, 50, 268);
-            g.DrawString(LauncherLocale.T("Préparez votre service et gardez le contrôle de la situation."), sub, muted, 53, 311);
+            g.DrawString(LauncherLocale.T("Installation du mod"), small, blue, 52, 248);
+            g.DrawString("LEONIDA DISPATCH", head, white, 50, 268);
+            g.DrawString(LauncherLocale.T("Sélectionnez un dossier compatible."), sub, muted, 53, 311);
         }
         var fade = new Rectangle(0, host.Height - 58, host.Width, 58);
         using (var b = new LinearGradientBrush(new Rectangle(0, fade.Y - 1, fade.Width, fade.Height + 2), Color.FromArgb(0, Theme.Bg), Theme.Bg, 90f)) g.FillRectangle(b, fade);

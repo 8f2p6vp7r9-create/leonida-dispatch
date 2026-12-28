@@ -249,7 +249,12 @@ def main():
     manifest.write_text(json.dumps(values, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     baseline = set(catalogs["fr"])
     for code, values in catalogs.items():
-        if set(values) != baseline:
+        keys = set(values)
+        missing = baseline - keys
+        extra = keys - baseline
+        # Russian may intentionally add source strings for newly translated
+        # dispatch content; every baseline key must still be present.
+        if missing or (extra and code != "ru"):
             raise ValueError(f"Missing or extra message keys in {code}")
     if args.font and args.license:
         font_assets(catalogs, args.font, args.license, args.fallback_font)

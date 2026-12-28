@@ -28,10 +28,10 @@ jobs:
   build-locales:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out localization branch
+      - name: Check out selected branch
         uses: actions/checkout@v4
         with:
-          ref: localization/russian
+          ref: ${{ github.ref }}
           fetch-depth: 0
 
       - name: Install font and Python dependencies
@@ -59,7 +59,9 @@ jobs:
           assert any(x["id"] == "ru" and x["suffix"] == "ru" for x in registry)
           catalog = json.loads((root / "locales/ru.json").read_text(encoding="utf-8"))
           launcher = json.loads((root / "locales/launcher/ru.json").read_text(encoding="utf-8"))
-          assert len(catalog) == 2817
+          assert len(catalog) >= 2817
+          for key in ["Conduite sans assurance", "Temoin d'une agression", "Tentative de vol dans un commerce"]:
+              assert key in catalog, f"Missing dispatch translation: {key}"
           assert len(launcher) == 241
           assert (root / "scripts/lib/leonida_dispatch/langues/lang_ru.luau").is_file()
           assert (root / "scripts/leonida_dispatch/locale/atlas_1.png").is_file()
@@ -81,7 +83,7 @@ jobs:
             echo "Generated resources are already up to date."
           else
             git commit -m "Build Russian localization resources"
-            git push origin localization/russian
+            git push origin "$GITHUB_REF_NAME"
           fi
 
       - name: Package VISE mod archive
@@ -135,10 +137,10 @@ jobs:
     needs: build-locales
     runs-on: windows-latest
     steps:
-      - name: Check out localization branch
+      - name: Check out selected branch
         uses: actions/checkout@v4
         with:
-          ref: localization/russian
+          ref: ${{ github.ref }}
           fetch-depth: 0
 
       - name: Download and verify the latest VISE Runner Bundle
@@ -178,10 +180,10 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_release == true }}
     runs-on: ubuntu-latest
     steps:
-      - name: Check out localization branch
+      - name: Check out selected branch
         uses: actions/checkout@v4
         with:
-          ref: localization/russian
+          ref: ${{ github.ref }}
 
       - name: Download build artifacts
         uses: actions/download-artifact@v4
@@ -212,6 +214,6 @@ jobs:
           fi
           gh release create "$RELEASE_TAG" dist/* \
             --repo "$GITHUB_REPOSITORY" \
-            --target localization/russian \
+            --target "$GITHUB_REF_NAME" \
             --title "Leonida Dispatch — Russian Edition $RELEASE_TAG" \
             --notes-file RELEASE_RU.md

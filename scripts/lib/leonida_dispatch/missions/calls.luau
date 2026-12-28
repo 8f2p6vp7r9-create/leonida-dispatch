@@ -75,6 +75,12 @@ local calls = {
         warrant = 0.05, contraband = 0.1, record = { registration = "Expired" },
     },
     {
+        id = "uninsured", title = "Conduite sans assurance", weight = 1.4,
+        brief = "Un lecteur de plaques signale un vehicule dont l'assurance est absente. Controlez le conducteur et verifiez ses documents.",
+        moods = { flee_early = 0.08, flee_late = 0.08, stall = 0.2 },
+        warrant = 0.03, contraband = 0.1, record = { insurance = "None" },
+    },
+    {
         id = "fugitive", title = "Fugitif recherche", weight = 1.2,
         brief = "Un conducteur muni d'un mandat d'arret actif a ete repere.",
         flee = 0.4, warrant = 1.0, contraband = 0.4,
@@ -151,6 +157,20 @@ local calls = {
         brief = "Un temoin signale un vol de sac. Le suspect est parti a pied. Interceptez-le et retrouvez le sac.",
         places = { "shop", "bank", "gym" }, moods = { stall = 0.35 }, warrant = 0.15,
         carry_item = { text = "un sac signale vole", arrest = true, theft = true, chance = 0.8 },
+    },
+    {
+        id = "assault_witness", title = "Temoin d'une agression", weight = 1.15, on_foot = true, crime = "disturbance",
+        brief = "Un temoin signale une agression sur la voie publique. Le suspect est toujours dans le secteur. Identifiez les personnes impliquees et securisez les lieux.",
+        places = { "bar", "shop", "gas", "gym" }, arrest_chance = 0.55,
+        moods = { stall = 0.45 }, warrant = 0.08, contraband = 0.1,
+        twists = { { chance = 0.3, text = "Mise a jour : un temoin affirme que le suspect a menace la victime avant de la frapper.", record = { crime_arrest = true } } },
+    },
+    {
+        id = "attempted_theft", title = "Tentative de vol dans un commerce", weight = 1.1, on_foot = true, crime = "theft",
+        brief = "Le personnel d'un commerce retient une personne soupconnee d'avoir tente de voler des marchandises. Verifiez les faits et interrogez les temoins.",
+        places = { "shop" }, require_place = true, moods = { stall = 0.55 }, warrant = 0.05, contraband = 0.05,
+        carry_item = { text = "des marchandises dissimulees", arrest = true, theft = true, chance = 0.65 },
+        twists = { { chance = 0.25, text = "Mise a jour : le personnel confirme que plusieurs articles ont ete dissimules.", record = { crime_arrest = true } } },
     },
 
     {
@@ -292,6 +312,7 @@ local variants = {
     hitrun = { "Delit de fuite confirme dans le secteur.", "Un conducteur a quitte les lieux d'un accident." },
     suspended = { "Un conducteur sous suspension de permis a ete repere.", "Controle de plaque positif pour permis suspendu." },
     expired = { "Un vehicule circule avec une immatriculation expiree.", "Le controle de plaque signale des papiers perimes." },
+    uninsured = { "Controle de plaque positif : assurance absente.", "Un vehicule circule sans assurance valide. Procedez a une verification." },
     fugitive = { "Un individu recherche par la justice a ete localise en voiture.", "Mandat actif sur un conducteur dans le secteur." },
     pursuit = { "Une unite signale un refus d'obtemperer en cours.", "Un vehicule en fuite necessite une patrouille supplementaire." },
     robbery = { "Vol a main armee confirme. Un suspect a pris la fuite en voiture.", "Une unite recherche le vehicule d'un braquage." },
@@ -301,6 +322,8 @@ local variants = {
     driveoff = { "Le gerant signale un depart sans payer a la pompe.", "Carburant impaye. Le suspect a quitte la station." },
     accident = { "Collision signalee, une unite est demandee.", "Deux vehicules sont impliques dans un accident." },
     shoplift = { "Un commercant signale un vol a l'etalage.", "Un suspect a quitte un magasin sans payer." },
+    assault_witness = { "Un temoin signale une agression. Le suspect serait encore sur place.", "Altercation violente signalee. Identifiez les personnes impliquees." },
+    attempted_theft = { "Un commerce retient un suspect apres une tentative de vol.", "Tentative de vol signalee dans un magasin. Une unite est demandee." },
     drunk = { "Une personne alcoolisee perturbe les passants.", "Ivresse manifeste sur la voie publique." },
     disturbance = { "Des temoins signalent une altercation a proximite.", "Un trouble a l'ordre public necessite une unite." },
     suspicious = { "Une personne au comportement suspect est signalee.", "Des habitants demandent un controle d'individu suspect." },
